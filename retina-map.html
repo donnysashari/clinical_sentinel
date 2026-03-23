@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Clinical Sentinel V.1.0 — RETINA_MAP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100,0,0" rel="stylesheet"/>
+<link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+<div id="cur-ring"></div><div id="cur-dot"></div>
+<div id="scanlines"></div>
+<div id="curtain" style="transform:scaleX(1);transform-origin:right;"></div>
+<button id="sb-toggle" title="Toggle Sidebar">
+  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="7,2 3,5 7,8"/></svg>
+</button>
+<nav id="topnav">
+  <a href="index.html" class="nav-logo" data-nav>CLINICAL_SENTINEL_V.1.0</a>
+  <div class="nav-links">
+    <a href="index.html"      class="nav-link" data-nav>DIAGNOSTICS</a>
+    <a href="protocols.html"  class="nav-link" data-nav>PROTOCOLS</a>
+    <a href="archive.html"    class="nav-link" data-nav>ARCHIVE</a>
+    <a href="compliance.html" class="nav-link" data-nav>COMPLIANCE</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-icons">
+      <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><rect x=".75" y="2.75" width="12.5" height="10.5" rx=".5" stroke="#e2e2e2" stroke-width="1.2"/><path d="M13 7l7-3v8l-7-3V7z" stroke="#e2e2e2" stroke-width="1.2"/></svg>
+      <svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M9 1C5.7 1 3 3.7 3 7v7H1v2h16v-2h-2V7c0-3.3-2.7-6-6-6z" stroke="#e2e2e2" stroke-width="1.2" fill="none"/><path d="M7 18a2 2 0 004 0" stroke="#e2e2e2" stroke-width="1.2" fill="none"/></svg>
+    </div>
+    <button class="nav-btn">SYSTEM_LOGIN</button>
+  </div>
+</nav>
+<aside id="sidebar">
+  <div class="sb-station">
+    <div class="sb-station-id">STATION_04 — RETINA_MAP</div>
+    <div class="sb-status">STATUS: SCANNING</div>
+  </div>
+  <nav class="sb-nav">
+    <a class="sb-item" href="index.html" data-nav><span class="sb-icon">android_fingerprint</span><span class="sb-label">SCAN_INIT</span></a>
+    <a class="sb-item active" href="retina-map.html" data-nav>
+      <svg width="22" height="15" viewBox="0 0 22 15" fill="none" style="min-width:22px"><circle cx="11" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="7.5" r="3" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="7.5" r="1" fill="currentColor"/><line x1="0" y1="7.5" x2="4" y2="7.5" stroke="currentColor" stroke-width="1.2"/><line x1="18" y1="7.5" x2="22" y2="7.5" stroke="currentColor" stroke-width="1.2"/></svg>
+      <span class="sb-label">RETINA_MAP</span>
+    </a>
+    <a class="sb-item" href="pathology.html" data-nav>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="min-width:20px"><path d="M10 1C5.03 1 1 5.03 1 10s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9z" stroke="#e2e2e2" stroke-width="1.2" fill="none"/><path d="M10 5v5l4 2" stroke="#e2e2e2" stroke-width="1.2"/></svg>
+      <span class="sb-label">PATHOLOGY</span>
+    </a>
+    <a class="sb-item" href="report-gen.html" data-nav>
+      <svg width="16" height="20" viewBox="0 0 16 20" fill="none" style="min-width:16px"><rect x="1" y="1" width="14" height="18" rx="1" stroke="#e2e2e2" stroke-width="1.2"/><line x1="4" y1="6" x2="12" y2="6" stroke="#e2e2e2" stroke-width="1.2"/><line x1="4" y1="10" x2="12" y2="10" stroke="#e2e2e2" stroke-width="1.2"/><line x1="4" y1="14" x2="9" y2="14" stroke="#e2e2e2" stroke-width="1.2"/></svg>
+      <span class="sb-label">REPORT_GEN</span>
+    </a>
+  </nav>
+  <div class="sb-bottom">
+    <button class="sb-emergency">EMERGENCY_OVERRIDE</button>
+    <div class="sb-util">
+      <a href="#" class="sb-util-item"><span class="sb-util-icon" style="font-family:'Material Symbols Outlined';font-variation-settings:'wght' 100;">settings</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--text);">SETTINGS</span></a>
+      <a href="#" class="sb-util-item"><span class="sb-util-icon" style="font-family:'Material Symbols Outlined';font-variation-settings:'wght' 100;">logout</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--text);">LOGOUT</span></a>
+    </div>
+  </div>
+</aside>
+<main id="main">
+
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-badge"><span>ACTIVE_SESSION — SCANNER_04 — RESOLUTION: 0.001mm</span></div>
+    <h1 class="page-title" id="page-title-el">RETINA_MAP</h1>
+    <p class="page-subtitle">HIGH-RESOLUTION RETINAL MAPPING INTERFACE — STATION_04</p>
+  </div>
+
+  <!-- SCAN VIEWPORT -->
+  <div style="padding:0 48px 0;background:var(--bg-dark);border-bottom:1px solid var(--border);">
+    <div style="max-width:1280px;margin:0 auto;padding:48px 0 0;">
+      <div style="display:flex;gap:24px;align-items:flex-start;">
+        <div style="flex:1;">
+          <div class="scan-viewport" id="scan-vp">
+            <div class="scan-viewport-overlay"></div>
+            <div class="scan-crosshair">
+              <div class="scan-crosshair-h"></div>
+              <div class="scan-crosshair-v"></div>
+            </div>
+            <!-- Retina SVG -->
+            <svg viewBox="0 0 600 420" width="100%" height="100%" style="position:absolute;inset:0;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rg2" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255,85,64,.15)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+              </defs>
+              <rect width="600" height="420" fill="url(#rg2)"/>
+              <g stroke="rgba(200,140,130,.3)" stroke-width=".6" fill="none">
+                <path d="M300 210 Q340 190 380 160 Q410 140 450 125"/><path d="M300 210 Q330 198 365 178 Q390 163 420 148"/>
+                <path d="M300 210 Q262 188 228 166 Q202 149 178 132"/><path d="M300 210 Q274 203 244 191 Q218 179 198 162"/>
+                <path d="M300 210 Q315 232 330 258 Q344 278 348 308"/><path d="M300 210 Q285 235 276 262 Q268 286 266 312"/>
+                <path d="M300 210 Q300 245 304 278 Q308 300 312 325"/><path d="M300 210 Q336 216 375 221 Q402 224 432 218"/>
+                <path d="M300 210 Q258 204 220 196 Q192 189 168 188"/><path d="M300 210 Q324 194 350 175 Q372 159 392 140"/>
+                <path d="M300 210 Q280 196 256 182 Q234 169 212 152"/><path d="M300 210 Q322 229 342 252 Q360 272 364 298"/>
+              </g>
+              <!-- Measurement grid lines -->
+              <g stroke="rgba(255,85,64,.06)" stroke-width=".5" fill="none">
+                <line x1="0" y1="70" x2="600" y2="70"/><line x1="0" y1="140" x2="600" y2="140"/>
+                <line x1="0" y1="210" x2="600" y2="210"/><line x1="0" y1="280" x2="600" y2="280"/>
+                <line x1="0" y1="350" x2="600" y2="350"/>
+                <line x1="75" y1="0" x2="75" y2="420"/><line x1="150" y1="0" x2="150" y2="420"/>
+                <line x1="225" y1="0" x2="225" y2="420"/><line x1="300" y1="0" x2="300" y2="420"/>
+                <line x1="375" y1="0" x2="375" y2="420"/><line x1="450" y1="0" x2="450" y2="420"/>
+                <line x1="525" y1="0" x2="525" y2="420"/>
+              </g>
+              <!-- Anomaly markers -->
+              <circle cx="340" cy="185" r="8" fill="none" stroke="rgba(255,85,64,.7)" stroke-width="1.5"/>
+              <circle cx="340" cy="185" r="3" fill="rgba(255,85,64,.5)"/>
+              <circle cx="268" cy="232" r="5" fill="none" stroke="rgba(245,166,35,.7)" stroke-width="1.5"/>
+              <!-- Main optic -->
+              <circle cx="300" cy="210" r="28" fill="rgba(255,85,64,.25)" stroke="rgba(255,85,64,.7)" stroke-width="1.5"/>
+              <circle cx="300" cy="210" r="11" fill="rgba(255,85,64,.5)"/>
+              <circle cx="300" cy="210" r="110" stroke="rgba(255,85,64,.07)" stroke-width="1" fill="none"/>
+              <circle cx="300" cy="210" r="175" stroke="rgba(255,85,64,.04)" stroke-width="1" fill="none"/>
+              <!-- Scan line animation -->
+              <line x1="0" y1="0" x2="600" y2="0" stroke="rgba(255,85,64,.4)" stroke-width="1" id="scan-line">
+                <animate attributeName="y1" from="0" to="420" dur="3s" repeatCount="indefinite"/>
+                <animate attributeName="y2" from="0" to="420" dur="3s" repeatCount="indefinite"/>
+              </line>
+            </svg>
+            <div class="scan-info">
+              NODE_04 — PT-9940-X<br/>
+              SCAN_TYPE: RETINAL_FULL<br/>
+              RESOLUTION: 0.001mm<br/>
+              FRAME: 0247/0512
+            </div>
+            <div class="scan-info-br">
+              X: 104.22 Y: 89.17<br/>
+              IRIS_DENSITY: 88.2%<br/>
+              ANOMALY: FLAG_02<br/>
+              STATUS: SCANNING
+            </div>
+          </div>
+        </div>
+        <!-- Controls -->
+        <div style="width:200px;flex-shrink:0;">
+          <div style="font-family:var(--font-mono);font-weight:700;font-size:10px;letter-spacing:2px;color:var(--red);margin-bottom:16px;text-transform:uppercase;">SCAN_CONTROLS</div>
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <button class="btn-primary" style="padding:10px 16px;font-size:12px;width:100%;text-align:left;">INITIATE_SCAN</button>
+            <button class="btn-secondary" style="padding:10px 16px;font-size:12px;width:100%;text-align:left;">PAUSE</button>
+            <button class="btn-secondary" style="padding:10px 16px;font-size:12px;width:100%;text-align:left;">CALIBRATE</button>
+            <button class="btn-secondary" style="padding:10px 16px;font-size:12px;width:100%;text-align:left;border-color:var(--red);color:var(--red);">EXPORT_MAP</button>
+          </div>
+          <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">
+            <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--red);margin-bottom:12px;text-transform:uppercase;">ACTIVE_SUBJECT</div>
+            <div style="font-family:var(--font-head);font-weight:700;font-size:16px;color:var(--text);">PT-9940-X</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text);opacity:.4;margin-top:4px;">OPERATOR: ID_008</div>
+          </div>
+          <div style="margin-top:16px;">
+            <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--red);margin-bottom:8px;">PROGRESS</div>
+            <div style="height:4px;background:var(--border);overflow:hidden;">
+              <div id="scan-progress" style="height:100%;width:48%;background:var(--red);"></div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text);opacity:.4;margin-top:6px;">0247 / 0512 FRAMES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN NODES -->
+  <div style="background:var(--bg);">
+    <div class="scan-nodes-grid">
+      <div class="scan-node">
+        <div class="node-id">NODE_01 — CENTRAL_FOVEA</div>
+        <div class="node-coords">X:300 Y:210</div>
+        <div class="node-status active">● ACTIVE — 2048 pts</div>
+      </div>
+      <div class="scan-node">
+        <div class="node-id">NODE_02 — SUPERIOR_ARC</div>
+        <div class="node-coords">X:300 Y:128</div>
+        <div class="node-status active">● ACTIVE — 1024 pts</div>
+      </div>
+      <div class="scan-node">
+        <div class="node-id">NODE_03 — INFERIOR_ARC</div>
+        <div class="node-coords">X:300 Y:292</div>
+        <div class="node-status scanning">◐ SCANNING — 512 pts</div>
+      </div>
+      <div class="scan-node">
+        <div class="node-id">NODE_04 — NASAL_FIELD</div>
+        <div class="node-coords">X:218 Y:210</div>
+        <div class="node-status locked">⊗ ANOMALY — FLAG_02</div>
+      </div>
+      <div class="scan-node">
+        <div class="node-id">NODE_05 — TEMPORAL_FIELD</div>
+        <div class="node-coords">X:382 Y:210</div>
+        <div class="node-status active">● ACTIVE — 768 pts</div>
+      </div>
+      <div class="scan-node">
+        <div class="node-id">NODE_06 — OPTIC_DISC</div>
+        <div class="node-coords">X:264 Y:198</div>
+        <div class="node-status active">● ACTIVE — 4096 pts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN PARAMETERS -->
+  <div class="scan-params">
+    <div style="max-width:1280px;margin:0 auto;">
+      <div class="section-label">Configuration</div>
+      <h2 class="section-h2" style="font-size:40px;margin-bottom:0;">SCAN_PARAMETERS</h2>
+      <div class="params-grid">
+        <div class="param-item red">
+          <div class="param-key">Resolution</div>
+          <div class="param-val">0.001mm</div>
+        </div>
+        <div class="param-item red">
+          <div class="param-key">Scan Depth</div>
+          <div class="param-val">512 frames</div>
+        </div>
+        <div class="param-item">
+          <div class="param-key">Wavelength</div>
+          <div class="param-val">840nm</div>
+        </div>
+        <div class="param-item">
+          <div class="param-key">Exposure</div>
+          <div class="param-val">0.7ms</div>
+        </div>
+        <div class="param-item">
+          <div class="param-key">Gain</div>
+          <div class="param-val">32dB</div>
+        </div>
+        <div class="param-item red">
+          <div class="param-key">Anomaly Threshold</div>
+          <div class="param-val">0.001%</div>
+        </div>
+        <div class="param-item">
+          <div class="param-key">Scan Mode</div>
+          <div class="param-val">FULL_3D</div>
+        </div>
+        <div class="param-item">
+          <div class="param-key">Neural Index</div>
+          <div class="param-val">0.042</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN HISTORY -->
+  <section style="padding:64px 48px;background:var(--bg);border-top:1px solid var(--border);">
+    <div style="max-width:1280px;margin:0 auto;">
+      <div class="section-label">Session History</div>
+      <h2 class="section-h2" style="font-size:40px;margin-bottom:40px;">SCAN_HISTORY</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>SESSION_ID</th><th>SUBJECT</th><th>TIMESTAMP</th><th>FRAMES</th><th>ANOMALIES</th><th>NEURAL_IDX</th><th>STATUS</th></tr></thead>
+          <tbody>
+            <tr><td>SES-4421</td><td>PT-9940-X</td><td>04:22:11</td><td>0247/0512</td><td style="color:#f5a623;">2</td><td>0.042</td><td class="status">SCANNING</td></tr>
+            <tr><td>SES-4420</td><td>PT-8831-A</td><td>04:10:58</td><td>0512/0512</td><td style="color:#4caf7d;">0</td><td>0.018</td><td class="status">COMPLETED</td></tr>
+            <tr><td>SES-4419</td><td>PT-7722-B</td><td>03:58:33</td><td>0512/0512</td><td style="color:#ff5540;">7</td><td>0.117</td><td class="status">CLASSIFIED</td></tr>
+            <tr><td>SES-4418</td><td>PT-6613-C</td><td>03:44:09</td><td>0512/0512</td><td style="color:#4caf7d;">0</td><td>0.009</td><td class="status">COMPLETED</td></tr>
+            <tr><td>SES-4417</td><td>PT-5504-D</td><td>03:30:44</td><td>0512/0512</td><td style="color:#ff1744;">14</td><td>0.284</td><td class="status">CRITICAL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="diag-footer">
+    <span class="footer-copy">©2024 OCULAR_MANDATE_SYSTEMS. RETINA_MAP_04 [ACTIVE SESSION]</span>
+    <div class="footer-links">
+      <a href="#" class="footer-link">CALIBRATION_LOG</a>
+      <a href="#" class="footer-link">EXPORT_DATA</a>
+      <a href="#" class="footer-link">SCANNER_DOCS</a>
+    </div>
+  </footer>
+
+</main>
+<script src="js/main.js"></script>
+<script>
+window.initPage = function() {
+  scramble(document.getElementById('page-title-el'), 'RETINA_MAP', 700);
+  gsap.from('#scan-vp', { opacity: 0, scale: .98, duration: .7, ease: 'power2.out', delay: .1 });
+  gsap.from('.scan-node', { y: 30, opacity: 0, stagger: .07, duration: .5, ease: 'power2.out', delay: .2 });
+  gsap.from('.param-item', { x: -20, opacity: 0, stagger: .05, duration: .5, ease: 'power2.out',
+    scrollTrigger: { trigger: '.scan-params', start: 'top 80%', once: true }
+  });
+  gsap.to('#scan-progress', { width: '48%', duration: 1.5, ease: 'power2.out', delay: .4 });
+  gsap.from('.scan-params .data-table tbody tr', {
+    opacity: 0, x: -16, stagger: .06, duration: .4,
+    scrollTrigger: { trigger: '.scan-params', start: 'top 80%', once: true }
+  });
+};
+</script>
+</body>
+</html>

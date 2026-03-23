@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SYSTEM ACCESS — Clinical Sentinel V.1.0</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+/* ── LOGIN PAGE ── */
+body.login-page {
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+/* centering via fixed full-screen layer — body TIDAK flex agar cursor fixed bekerja normal */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* corner brackets */
+.lc { position: fixed; width: 36px; height: 36px; }
+.lc::before,.lc::after { content:''; position:absolute; background:var(--border); }
+.lc::before { width:100%; height:1px; top:0; left:0; }
+.lc::after  { width:1px; height:100%; top:0; left:0; }
+.lc.tr::before{left:auto;right:0;} .lc.tr::after{left:auto;right:0;}
+.lc.bl::before{top:auto;bottom:0;} .lc.bl::after{top:auto;bottom:0;}
+.lc.br::before{top:auto;bottom:0;left:auto;right:0;} .lc.br::after{top:auto;bottom:0;left:auto;right:0;}
+.lc.tl{top:24px;left:24px;} .lc.tr{top:24px;right:24px;}
+.lc.bl{bottom:24px;left:24px;} .lc.br{bottom:24px;right:24px;}
+
+/* station label */
+.login-station {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--border);
+  white-space: nowrap;
+}
+
+/* wrapper */
+.login-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* ── CRT MONITOR ── */
+.crt-monitor {
+  position: relative;
+  width: 340px;
+  animation: monitor-glitch 9s infinite;
+}
+.crt-monitor svg { display: block; width: 100%; }
+
+@keyframes monitor-glitch {
+  0%,87%,100% { transform: none; filter: none; }
+  88%  { transform: skewX(-1deg) translateX(-3px); filter: contrast(1.4) hue-rotate(12deg) brightness(1.15); }
+  88.5%{ transform: skewX(0.6deg) translateX(3px);  filter: contrast(0.8) hue-rotate(-12deg); }
+  89%  { transform: none; filter: none; }
+  94%  { transform: translateX(-5px) scaleX(1.008); filter: contrast(1.6) brightness(1.2); }
+  94.4%{ transform: translateX(5px); filter: contrast(0.7) hue-rotate(25deg); }
+  94.8%{ transform: none; filter: none; }
+}
+
+/* scanlines overlay on CRT screen */
+.crt-scanlines {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent 0, transparent 3px,
+    rgba(0,0,0,0.18) 3px, rgba(0,0,0,0.18) 4px
+  );
+  border-radius: 4px;
+  mix-blend-mode: multiply;
+}
+
+/* glitch horizontal bars */
+.crt-monitor::before,
+.crt-monitor::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: rgba(255,85,64,0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.crt-monitor::before { animation: hbar-a 9s infinite; }
+.crt-monitor::after  { animation: hbar-b 9s infinite; }
+
+@keyframes hbar-a {
+  0%,87%,100% { opacity:0; top:0; }
+  88%   { opacity:1; top:38%; }
+  88.4% { opacity:0; top:38%; }
+  94%   { opacity:1; top:62%; }
+  94.4% { opacity:0; }
+}
+@keyframes hbar-b {
+  0%,87%,100% { opacity:0; top:0; }
+  88.2% { opacity:1; top:55%; }
+  88.6% { opacity:0; }
+  94.2% { opacity:1; top:22%; }
+  94.6% { opacity:0; }
+}
+
+/* ── LOGIN PANEL ── */
+.login-panel {
+  width: 340px;
+  background: #111;
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 28px 28px 24px;
+}
+
+.login-header {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.login-subheader {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--red);
+  margin-bottom: 24px;
+}
+
+.login-field {
+  margin-bottom: 16px;
+}
+.login-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.login-input {
+  width: 100%;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color .2s;
+  letter-spacing: 1px;
+}
+.login-input:focus { border-color: var(--red); }
+.login-input::placeholder { color: #3a3a3a; }
+
+.login-input[type="password"] { letter-spacing: 3px; }
+
+.login-btn {
+  width: 100%;
+  margin-top: 20px;
+  background: var(--red);
+  color: #131313;
+  border: none;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 12px;
+  cursor: none;
+  transition: background .15s, filter .15s;
+}
+.login-btn:hover { filter: brightness(1.15); }
+.login-btn:active { filter: brightness(0.9); }
+
+.login-warning {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #3a3a3a;
+  text-align: center;
+  margin-top: 16px;
+  text-transform: uppercase;
+}
+
+.login-back {
+  display: block;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-top: 12px;
+  opacity: .5;
+  transition: opacity .2s;
+}
+.login-back:hover { opacity: 1; }
+</style>
+</head>
+<body class="login-page">
+
+<div id="cur-ring"></div>
+<div id="cur-dot"></div>
+<div id="scanlines"></div>
+<div id="curtain"></div>
+
+<!-- corner brackets -->
+<div class="lc tl"></div>
+<div class="lc tr"></div>
+<div class="lc bl"></div>
+<div class="lc br"></div>
+
+<div class="login-station">STATION_04 — SECURE_ACCESS_TERMINAL — BIOMETRIC_LINK: ACTIVE</div>
+
+<div class="login-screen">
+<div class="login-wrapper" id="loginWrapper">
+
+  <!-- CRT MONITOR WITH EYE -->
+  <div class="crt-monitor" id="crtMonitor">
+    <svg viewBox="0 0 340 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+
+        <!-- iris radial gradient (red theme) -->
+        <radialGradient id="iris-grad" cx="42%" cy="38%" r="60%">
+          <stop offset="0%"   stop-color="#d43a28"/>
+          <stop offset="35%"  stop-color="#9e1f10"/>
+          <stop offset="75%"  stop-color="#5c0e08"/>
+          <stop offset="100%" stop-color="#1a0404"/>
+        </radialGradient>
+
+        <!-- iris texture rings gradient -->
+        <radialGradient id="iris-ring" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="rgba(255,80,60,0)"/>
+          <stop offset="60%"  stop-color="rgba(255,80,60,0.08)"/>
+          <stop offset="85%"  stop-color="rgba(255,80,60,0.18)"/>
+          <stop offset="100%" stop-color="rgba(255,80,60,0)"/>
+        </radialGradient>
+
+        <!-- screen background gradient -->
+        <radialGradient id="screen-bg" cx="50%" cy="45%" r="65%">
+          <stop offset="0%"   stop-color="#110606"/>
+          <stop offset="100%" stop-color="#060202"/>
+        </radialGradient>
+
+        <!-- screen edge vignette -->
+        <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+          <stop offset="0%"   stop-color="rgba(0,0,0,0)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0.75)"/>
+        </radialGradient>
+
+        <!-- CRT glow filter -->
+        <filter id="crt-glow" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- iris glow -->
+        <filter id="iris-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- displacement glitch filter -->
+        <filter id="glitch-disp" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.25" numOctaves="1" seed="3" result="noise">
+            <animate attributeName="seed" values="1;7;3;11;2;8;4" dur="0.08s"
+              begin="glitch-anim.begin" repeatCount="4"/>
+          </feTurbulence>
+          <feDisplacementMap id="glitch-anim" in="SourceGraphic" in2="noise"
+            xChannelSelector="R" yChannelSelector="G">
+            <animate attributeName="scale"
+              values="0;0;0;0;0;0;0;18;6;22;0;0;0;0;0;0;0;0;0;0;0;14;0;0;0"
+              dur="9s" repeatCount="indefinite"/>
+          </feDisplacementMap>
+        </filter>
+
+        <!-- CRT bezel clip -->
+        <clipPath id="screen-clip">
+          <rect x="18" y="18" width="304" height="208" rx="4"/>
+        </clipPath>
+      </defs>
+
+      <!-- ── MONITOR BEZEL ── -->
+      <rect x="0" y="0" width="340" height="260" rx="14" fill="#161616" stroke="#2a2a2a" stroke-width="1.5"/>
+
+      <!-- bezel inner highlight -->
+      <rect x="2" y="2" width="336" height="256" rx="13" fill="none" stroke="#1f1f1f" stroke-width="1"/>
+
+      <!-- screen recess shadow -->
+      <rect x="14" y="14" width="312" height="216" rx="6" fill="#050101" stroke="#111" stroke-width="2"/>
+
+      <!-- ── SCREEN AREA ── -->
+      <g clip-path="url(#screen-clip)">
+
+        <!-- screen BG -->
+        <rect x="18" y="18" width="304" height="208" fill="url(#screen-bg)"/>
+
+        <!-- ── EYE GROUP (with glitch filter) ── -->
+        <g filter="url(#glitch-disp)">
+
+          <!-- sclera -->
+          <ellipse cx="170" cy="122" rx="108" ry="66" fill="#d6cec4"/>
+
+          <!-- sclera veins (subtle) -->
+          <line x1="90" y1="118" x2="115" y2="122" stroke="rgba(180,100,90,0.35)" stroke-width="0.8"/>
+          <line x1="92" y1="128" x2="118" y2="124" stroke="rgba(180,100,90,0.25)" stroke-width="0.6"/>
+          <line x1="235" y1="116" x2="258" y2="120" stroke="rgba(180,100,90,0.3)"  stroke-width="0.7"/>
+          <line x1="240" y1="128" x2="262" y2="126" stroke="rgba(180,100,90,0.2)"  stroke-width="0.6"/>
+
+          <!-- iris base -->
+          <circle cx="170" cy="122" r="44" fill="url(#iris-grad)" filter="url(#iris-glow)"/>
+
+          <!-- iris texture rings -->
+          <circle cx="170" cy="122" r="44" fill="url(#iris-ring)"/>
+          <circle cx="170" cy="122" r="38" fill="none" stroke="rgba(200,60,40,0.22)" stroke-width="1.2"/>
+          <circle cx="170" cy="122" r="32" fill="none" stroke="rgba(200,60,40,0.18)" stroke-width="0.8"/>
+          <circle cx="170" cy="122" r="26" fill="none" stroke="rgba(200,60,40,0.14)" stroke-width="0.6"/>
+
+          <!-- iris radial lines -->
+          <g stroke="rgba(180,50,30,0.15)" stroke-width="0.6">
+            <line x1="170" y1="78" x2="170" y2="122"/>
+            <line x1="170" y1="122" x2="201" y2="95"/>
+            <line x1="170" y1="122" x2="214" y2="122"/>
+            <line x1="170" y1="122" x2="201" y2="149"/>
+            <line x1="170" y1="122" x2="170" y2="166"/>
+            <line x1="170" y1="122" x2="139" y2="149"/>
+            <line x1="170" y1="122" x2="126" y2="122"/>
+            <line x1="170" y1="122" x2="139" y2="95"/>
+          </g>
+
+          <!-- pupil -->
+          <circle cx="170" cy="122" r="20" fill="#060202"/>
+
+          <!-- pupil inner depth -->
+          <circle cx="170" cy="122" r="16" fill="#020000" opacity="0.8"/>
+
+          <!-- main highlight -->
+          <ellipse cx="156" cy="108" rx="9" ry="7" fill="rgba(255,255,255,0.72)" transform="rotate(-20,156,108)"/>
+          <!-- secondary highlight -->
+          <circle cx="180" cy="112" r="3" fill="rgba(255,255,255,0.3)"/>
+
+          <!-- ── EYELIDS ── -->
+          <!-- upper eyelid -->
+          <path fill="url(#screen-bg)" id="elid-top">
+            <animate attributeName="d"
+              values="M 62 122 Q 170 50 278 122 L 322 18 L 18 18 Z;
+                      M 62 122 Q 170 126 278 122 L 322 18 L 18 18 Z;
+                      M 62 122 Q 170 50 278 122 L 322 18 L 18 18 Z"
+              keyTimes="0;0.45;1"
+              keySplines="0.42 0 0.18 1;0.42 0 0.18 1"
+              calcMode="spline"
+              dur="0.2s"
+              begin="2.5s; elid-top.end+4.1s"
+              fill="freeze"/>
+          </path>
+
+          <!-- lower eyelid -->
+          <path fill="url(#screen-bg)" id="elid-bot">
+            <animate attributeName="d"
+              values="M 62 122 Q 170 194 278 122 L 322 226 L 18 226 Z;
+                      M 62 122 Q 170 118 278 122 L 322 226 L 18 226 Z;
+                      M 62 122 Q 170 194 278 122 L 322 226 L 18 226 Z"
+              keyTimes="0;0.45;1"
+              keySplines="0.42 0 0.18 1;0.42 0 0.18 1"
+              calcMode="spline"
+              dur="0.2s"
+              begin="2.5s; elid-bot.end+4.1s"
+              fill="freeze"/>
+          </path>
+
+          <!-- eyelid edge lines (lash line) -->
+          <path id="lash-top" stroke="rgba(30,10,8,0.8)" stroke-width="2.5" fill="none">
+            <animate attributeName="d"
+              values="M 62 122 Q 170 50 278 122;
+                      M 62 122 Q 170 126 278 122;
+                      M 62 122 Q 170 50 278 122"
+              keyTimes="0;0.45;1"
+              keySplines="0.42 0 0.18 1;0.42 0 0.18 1"
+              calcMode="spline"
+              dur="0.2s"
+              begin="2.5s; lash-top.end+4.1s"
+              fill="freeze"/>
+          </path>
+          <path id="lash-bot" stroke="rgba(30,10,8,0.7)" stroke-width="2" fill="none">
+            <animate attributeName="d"
+              values="M 62 122 Q 170 194 278 122;
+                      M 62 122 Q 170 118 278 122;
+                      M 62 122 Q 170 194 278 122"
+              keyTimes="0;0.45;1"
+              keySplines="0.42 0 0.18 1;0.42 0 0.18 1"
+              calcMode="spline"
+              dur="0.2s"
+              begin="2.5s; lash-bot.end+4.1s"
+              fill="freeze"/>
+          </path>
+
+        </g><!-- /glitch group -->
+
+        <!-- vignette overlay -->
+        <rect x="18" y="18" width="304" height="208" fill="url(#vignette)"/>
+
+        <!-- CRT phosphor glow overlay -->
+        <rect x="18" y="18" width="304" height="208"
+          fill="none"
+          stroke="rgba(255,60,40,0.06)"
+          stroke-width="8"/>
+
+      </g><!-- /screen clip -->
+
+      <!-- screen glare highlight -->
+      <ellipse cx="110" cy="52" rx="44" ry="18"
+        fill="rgba(255,255,255,0.028)"
+        transform="rotate(-18,110,52)"
+        clip-path="url(#screen-clip)"/>
+
+      <!-- ── MONITOR BOTTOM DETAILS ── -->
+      <!-- base neck -->
+      <rect x="150" y="240" width="40" height="10" rx="2" fill="#121212"/>
+      <!-- stand -->
+      <rect x="130" y="250" width="80" height="6" rx="3" fill="#0f0f0f" stroke="#252525" stroke-width="1"/>
+
+      <!-- power LED -->
+      <circle cx="306" cy="234" r="2.5" fill="#ff5540" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.8s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- bezel label -->
+      <text x="170" y="236" text-anchor="middle"
+        font-family="'Courier Prime',monospace" font-size="7"
+        letter-spacing="2" fill="#333">CLINICAL_SENTINEL</text>
+
+    </svg>
+
+    <!-- scanlines overlay div (on top of svg) -->
+    <div class="crt-scanlines"></div>
+  </div>
+
+  <!-- ── LOGIN PANEL ── -->
+  <div class="login-panel">
+    <div class="login-header" id="loginHeader">AUTHENTICATION_REQUIRED</div>
+    <div class="login-subheader">[RETINAL_SCAN: OPERATOR_VERIFICATION_PENDING]</div>
+
+    <form class="login-form" onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label class="login-label" for="operatorId">OPERATOR_ID</label>
+        <input class="login-input" type="text" id="operatorId"
+          placeholder="e.g. OPR_04_ALPHA" autocomplete="username" spellcheck="false"/>
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="accessKey">ACCESS_KEY</label>
+        <input class="login-input" type="password" id="accessKey"
+          placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="login-btn" type="submit" id="loginBtn">AUTHENTICATE</button>
+    </form>
+
+    <div class="login-warning">UNAUTHORIZED ACCESS WILL BE LOGGED AND REPORTED</div>
+    <a href="index.html" class="login-back" data-nav>← RETURN_TO_DIAGNOSTICS</a>
+  </div>
+
+</div><!-- /login-wrapper -->
+</div><!-- /login-screen -->
+
+<script src="js/main.js"></script>
+<script>
+(function() {
+  // reveal animation
+  window.addEventListener('DOMContentLoaded', function() {
+    gsap.to('#loginWrapper', {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      ease: 'power2.out',
+      delay: 0.2
+    });
+    // scramble header text
+    if (typeof scramble === 'function') {
+      setTimeout(function() {
+        scramble(document.getElementById('loginHeader'), 'AUTHENTICATION_REQUIRED', 900);
+      }, 400);
+    }
+  });
+
+  // login submit handler (demo - just shows feedback)
+  window.handleLogin = function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('loginBtn');
+    var orig = btn.textContent;
+    btn.textContent = 'VERIFYING...';
+    btn.style.background = '#353535';
+    btn.style.color = 'var(--text)';
+    setTimeout(function() {
+      btn.textContent = 'ACCESS_DENIED';
+      btn.style.background = '#3a0a0a';
+      btn.style.color = 'var(--red)';
+      setTimeout(function() {
+        btn.textContent = orig;
+        btn.style.background = '';
+        btn.style.color = '';
+      }, 1800);
+    }, 1200);
+  };
+})();
+</script>
+</body>
+</html>
