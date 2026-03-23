@@ -315,9 +315,9 @@ window.initPage = function() {
     }
   });
 
-  gsap.from('.data-table tbody tr', {
+  gsap.from('.telemetry-section .data-table tbody tr', {
     opacity: 0, x: -20, stagger: .1, duration: .5,
-    scrollTrigger: { trigger: '.data-table-wrap', start: 'top 85%', once: true }
+    scrollTrigger: { trigger: '.telemetry-section .data-table-wrap', start: 'top 85%', once: true }
   });
 
   gsap.from('.alert-card', {

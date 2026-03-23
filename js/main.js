@@ -194,6 +194,32 @@ if (!document.getElementById('preloader')) {
   });
 }
 
+// ── BFCACHE FIX: reset GSAP states saat browser restore halaman dari back/forward cache ──
+// Tanpa ini, elemen yang di-set opacity:0 oleh gsap.from() akan tetap tersembunyi
+// karena ScrollTrigger (once:true) tidak fire ulang saat page di-restore.
+window.addEventListener('pageshow', function(e) {
+  if (!e.persisted) return; // hanya berlaku saat restore dari bfcache
+  ScrollTrigger.getAll().forEach(st => st.kill());
+  gsap.utils.toArray([
+    '.data-table tbody tr',
+    '.alert-card',
+    '.proto-card',
+    '.case-card',
+    '.checklist-item',
+    '.audit-row',
+    '.metric-card',
+    '.scan-node',
+    '.finding-row',
+    '#retina-box',
+    '#hero-badge',
+    '.hero-sub',
+    '#hero-ctas > *',
+    '#hero-line1 .char',
+    '#hero-line2 .char'
+  ].join(',')).forEach(el => gsap.set(el, { clearProps: 'all' }));
+  if (typeof window.initPage === 'function') window.initPage();
+});
+
 // ── FILTER TABS (archive) ──
 document.querySelectorAll('.filter-tab').forEach(tab => {
   tab.addEventListener('click', () => {
